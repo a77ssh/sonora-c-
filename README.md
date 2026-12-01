@@ -9,7 +9,7 @@ A standalone .NET 10 Blazor WebAssembly rewrite of the original Sonora project. 
 3. Set framework preset to None; production branch `main`; build command `bash build.sh`; build output directory `output/wwwroot`; root directory blank (when source files are at repo root).
 4. Save and Deploy. The build script installs .NET 10 if needed and publishes the static WebAssembly files. Open the generated `.pages.dev` URL when it finishes. For an existing Git-connected Pages project you can instead update its build settings to match, then push a commit or retry a deployment.
 
-Cloudflare's official Blazor guide: https://developers.cloudflare.com/pages/framework-guides/deploy-a-blazor-site/
+
 
 ## Run locally (optional)
 

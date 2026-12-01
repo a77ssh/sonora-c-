@@ -9,9 +9,10 @@ A standalone .NET 10 Blazor WebAssembly rewrite of the original Sonora project. 
 3. Set framework preset to None; production branch `main`; build command `bash build.sh`; build output directory `output/wwwroot`; root directory blank (when source files are at repo root).
 4. Save and Deploy. The build script installs .NET 10 if needed and publishes the static WebAssembly files. Open the generated `.pages.dev` URL when it finishes. For an existing Git-connected Pages project you can instead update its build settings to match, then push a commit or retry a deployment.
 
-
+Helllo jiii
 
 ## Run locally (optional)
+HI this is for a stupid college project
 
 Install the .NET 10 SDK from https://dotnet.microsoft.com/download/dotnet/10.0, open a terminal inside the project directory and run:
 

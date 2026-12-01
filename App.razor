@@ -1,0 +1,86 @@
+@namespace Sonora
+<div class="app-shell">
+    <aside class="sidebar">
+        <button class="brand" @onclick="ShowHome" aria-label="Sonora home"><span class="brand-mark">s</span><span>sonora</span></button>
+        <div class="side-label">DISCOVER</div>
+        <nav class="main-nav">
+            <button class="@NavClass("home")" @onclick="ShowHome"><span class="nav-icon">⌂</span> Listen Now</button>
+            <button class="@NavClass("search")" @onclick="ShowSearch"><span class="nav-icon">⌕</span> Browse</button>
+            <button class="@NavClass("favorites")" @onclick="ShowFavorites"><span class="nav-icon">♡</span> Loved Songs</button>
+        </nav>
+        <div class="sidebar-note"><div class="note-orb">♫</div><strong>Good music finds you.</strong><p>Explore a world of independent artists, one track at a time.</p></div>
+        <div class="sidebar-footer">Powered by <b>Audius</b> · C# / Blazor</div>
+    </aside>
+    <main class="main-content">
+        <header class="topbar">
+            <div class="breadcrumb">YOUR MUSIC <span>/</span> <b>@Breadcrumb</b></div>
+            <div class="top-actions"><span class="api-status @(CatalogStatus == "OFFLINE" ? "api-error" : "")"><i></i> @CatalogStatus</span><div class="avatar">S</div></div>
+        </header>
+        @if (View == "home")
+        {
+            <section class="view active-view">
+                <div class="hero">
+                    <div class="hero-copy"><div class="eyebrow"><span></span> YOUR DAILY SOUNDTRACK</div><h1>Music, in<br /><em>its element.</em></h1><p>Find your next favourite sound. A little discovery goes a long way.</p><button class="primary-button" @onclick="ShowSearch">Explore music <span>↗</span></button></div>
+                    <div class="hero-art" aria-hidden="true"><div class="art-disc"><div class="disc-inner"><span>SONORA</span><b>♫</b><small>VOL. 01</small></div></div><div class="art-caption">THE SOUND OF NOW <span>✳</span></div></div>
+                </div>
+                <section class="section-block">
+                    <div class="section-heading"><div><div class="eyebrow muted">HANDPICKED FOR YOU</div><h2>Trending right now</h2></div><button class="text-button" @onclick="LoadTrending" disabled="@TrendingBusy">Refresh ↻</button></div>
+                    <div class="track-grid">
+                        @if (TrendingBusy) { <div class="loading-state">Finding something good to play<span class="loading-dots">...</span></div> }
+                        else if (TrendingError is not null) { <div class="empty-state">@TrendingError</div> }
+                        else if (Trending.Count == 0) { <div class="empty-state">No tracks found right now.</div> }
+                        else
+                        {
+                            @foreach (var track in Trending)
+                            {
+                                <article class="track-card" @key="track.Id" @onclick="() => PlayTrack(track, Trending)">
+                                    <div class="cover-wrap">
+                                        @if (!string.IsNullOrWhiteSpace(track.Cover)) { <img src="@track.Cover" alt="" loading="lazy" /> }
+                                        else { <span>♫</span> }
+                                        <button class="cover-play" aria-label="Play track" @onclick:stopPropagation="true" @onclick="() => PlayTrack(track, Trending)">▶</button>
+                                    </div>
+                                    <div class="track-title">@track.DisplayTitle</div><div class="track-artist">@track.ArtistName</div>
+                                </article>
+                            }
+                        }
+                    </div>
+                </section>
+            </section>
+        }
+        else if (View == "search")
+        {
+            <section class="view active-view">
+                <div class="page-intro"><div class="eyebrow muted">THE WORLD IS YOUR PLAYLIST</div><h1>Find your <em>sound.</em></h1><p>Search tracks and discover independent artists.</p></div>
+                <form class="search-form" @onsubmit="SearchTracks" @onsubmit:preventDefault="true"><span>⌕</span><input type="search" @bind="Query" @bind:event="oninput" placeholder="Search songs, artists, moods..." autocomplete="off" aria-label="Search music" /><button type="submit" disabled="@SearchBusy">Search</button></form>
+                <div class="section-heading search-results-heading"><h2>@ResultsTitle</h2><span class="result-count">@Results.Count tracks</span></div>
+                <div class="results-list">
+                    @if (SearchBusy || (TrendingBusy && !HasSearched)) { <div class="loading-state">Searching the catalogue...</div> }
+                    else if (SearchError is not null || (!HasSearched && TrendingError is not null)) { <div class="empty-state">@(SearchError ?? TrendingError)</div> }
+                    else { <TrackList Items="Results" IsLiked="IsLiked" OnPlay="PlaySearch" OnLike="ToggleFavorite" /> }
+                </div>
+            </section>
+        }
+        else
+        {
+            <section class="view active-view">
+                <div class="page-intro"><div class="eyebrow muted">YOUR PERSONAL COLLECTION</div><h1>All <em>heart.</em></h1><p>The tracks you've saved along the way.</p></div>
+                <div class="results-list"><TrackList Items="Favorites" IsLiked="IsLiked" OnPlay="PlayFavorite" OnLike="ToggleFavorite" EmptyMessage="Your loved songs will live here. Tap the ♡ on any track to save it." /></div>
+            </section>
+        }
+        <footer class="page-footer">SONORA <span>•</span> MADE FOR THE LOVE OF MUSIC <span>•</span> AUDIO STREAMS BY AUDIUS</footer>
+    </main>
+</div>
+<footer class="player-bar">
+    <div class="now-playing">
+        <div class="now-art">@if (!string.IsNullOrWhiteSpace(CurrentTrack?.Cover)) { <img src="@CurrentTrack.Cover" alt="" /> } else { <span>♫</span> }</div>
+        <div class="now-meta"><strong>@(CurrentTrack?.DisplayTitle ?? "Choose a track")</strong><span>@(CurrentTrack?.ArtistName ?? "Your next favourite is out there")</span></div>
+        <button class="like-button @(CurrentTrack is not null && IsLiked(CurrentTrack) ? "liked" : "")" disabled="@(CurrentTrack is null)" aria-label="Love track" @onclick="LoveCurrent">@(CurrentTrack is not null && IsLiked(CurrentTrack) ? "♥" : "♡")</button>
+    </div>
+    <div class="player-center">
+        <div class="player-controls"><button aria-label="Previous track" @onclick="Previous">|‹</button><button class="play-button" aria-label="Play or pause" @onclick="TogglePlayback">@(Playing ? "Ⅱ" : "▶")</button><button aria-label="Next track" @onclick="Next">›|</button></div>
+        <div class="progress-row"><span>@FormatTime(Position)</span><input type="range" min="0" max="100" step="0.1" value="@ProgressValue" @onchange="Seek" aria-label="Track progress" /><span>@FormatTime(Length)</span></div>
+    </div>
+    <div class="player-extra"><span>♫</span><input type="range" min="0" max="1" step="0.01" value="@VolumeValue" @oninput="SetVolume" aria-label="Volume" /></div>
+    <audio id="audio" preload="none"></audio>
+</footer>
+<div class="toast @(Notice is not null ? "show" : "")" role="status">@Notice</div>

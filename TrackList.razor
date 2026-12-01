@@ -1,0 +1,33 @@
+@if (Items.Count == 0)
+{
+    <div class="empty-state">@EmptyMessage</div>
+}
+else
+{
+    @for (var i = 0; i < Items.Count; i++)
+    {
+        var track = Items[i];
+        <div class="result-row" @key="track.Id">
+            <span class="row-number">@((i + 1).ToString("00"))</span>
+            @if (!string.IsNullOrWhiteSpace(track.Cover))
+            {
+                <img class="row-cover" src="@track.Cover" alt="" loading="lazy" />
+            }
+            else { <span class="row-cover placeholder">♫</span> }
+            <div class="row-info"><div class="row-title">@track.DisplayTitle</div><div class="row-artist">@track.ArtistName</div></div>
+            <span class="row-duration">@App.FormatTime(track.Duration)</span>
+            <div class="row-actions">
+                <button class="row-play" aria-label="Play track" @onclick="() => OnPlay.InvokeAsync(track)">▶</button>
+                <button class="row-like @(IsLiked(track) ? "liked" : "")" aria-label="Toggle loved track" @onclick="() => OnLike.InvokeAsync(track)">@(IsLiked(track) ? "♥" : "♡")</button>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public IReadOnlyList<Track> Items { get; set; } = Array.Empty<Track>();
+    [Parameter] public string EmptyMessage { get; set; } = "No tracks found. Try another search.";
+    [Parameter] public Func<Track, bool> IsLiked { get; set; } = _ => false;
+    [Parameter] public EventCallback<Track> OnPlay { get; set; }
+    [Parameter] public EventCallback<Track> OnLike { get; set; }
+}
